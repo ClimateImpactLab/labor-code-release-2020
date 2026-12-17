@@ -160,6 +160,66 @@ plot.ts = function(model.name, rcp, ssp, iam, impact, ir, aggregation="",
   ggsave(glue("{output.folder}/{ssp}-{rcp}_{iam}_{impact}_{aggregation}_ts.png"), p, dpi = 300, width = 6)
 } 
 
+# compare timeseries of adaptation scenarios for both RCPs in one plot
+# (colour = adaptation scenario, linetype = RCP; restores the Sep 2026 Fig 8A layout)
+plot.ts.rcps = function(model.name, ssp, iam, impact, ir, aggregation="",
+                        x_title, labs_color, output.folder){
+  
+  # all adaptation scenarios for both RCPs
+  df = lapply(c("rcp85", "rcp45"), function(rcp) {
+    lapply(c("fulladapt", "incadapt", "noadapt"), function(adapt) {
+      load_df(rcp = rcp, adapt = adapt, model.name = model.name, ssp = ssp,
+              iam = iam, impact = impact, aggregation = aggregation, ir = ir)
+    }) %>% bind_rows()
+  }) %>%
+    bind_rows() %>%
+    # legend order: fixed workforce first, RCP 4.5 before RCP 8.5
+    mutate(adapt_scen = factor(adapt_scen, levels = c(
+      "with fixed workforce composition",
+      "with changing workforce composition \ndue to economic development",
+      "with changing workforce composition \ndue to economic development \nand climate adaptation")),
+      rcp = factor(rcp, levels = c("RCP 4.5", "RCP 8.5")))
+  
+  if (aggregation == "-gdp-aggregated") {
+    y_title <- "Climate change-induced worker disutility (% of global GDP)"
+  } else if (aggregation == "") {
+    y_title <- "Climate change-induced change in minutes worked per worker per day"
+  } else {
+    print("wrong aggregation!")
+    return()
+  }
+  
+  # y range rounded out to the nearest 0.5 so every line fits
+  y_max = ceiling(max(df$mean, na.rm = TRUE) * 2) / 2
+  y_min = min(floor(min(df$mean, na.rm = TRUE) * 4) / 4, 0)
+  
+  p = df %>%
+    ggplot(aes(x = year, y = mean)) +
+    geom_hline(yintercept = 0, linewidth = 1, color = "black") +
+    geom_line(aes(color = adapt_scen, linetype = rcp), linewidth = 1.5) +
+    labs(x = x_title,
+         y = y_title,
+         color = glue("{labs_color}, (mean)"),
+         linetype = "RCP") +
+    theme_classic() +
+    theme(legend.position = "inside",
+          legend.position.inside = c(0.10, 0.95),
+          legend.justification = c("left", "top"),
+          legend.key.spacing.y = unit(0.3, "cm"),
+          legend.key.width = unit(1.5, "cm"),
+          axis.line = element_line(color = "black", linewidth = 1),
+          axis.text = element_text(size = 14),
+          axis.title = element_text(size = 14)) +
+    scale_color_manual(values = c("#C5612D", "#DA9731", "#309B72")) +
+    scale_linetype_manual(values = c("solid", "dashed")) +
+    coord_cartesian(ylim = c(y_min, y_max), xlim = c(2010, 2110),
+                    expand = FALSE, clip = "off") +
+    scale_x_continuous(breaks = c(2025, 2050, 2075, 2100)) +
+    scale_y_continuous(breaks = seq(0, y_max, by = 0.5))
+  
+  ggsave(glue("{output.folder}/{ssp}_{iam}_{impact}_{aggregation}_ts.png"), p, dpi = 300, width = 6, height = 7)
+}
+
 # compare timeseries of RCPs with confidence intervals 
 plot.ts.ci.rcp = function(model.name, ssp, iam, impact, adapt, ir, aggregation="", 
                           fill_var, linetype_var, x_title, labs_linetype, 
