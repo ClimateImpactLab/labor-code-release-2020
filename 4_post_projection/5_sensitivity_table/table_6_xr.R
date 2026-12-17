@@ -55,7 +55,7 @@ source(glue('/project/cil/home_dirs/{USER}/repos/labor-code-release-2020/0_subro
 source(glue('/project/cil/home_dirs/{USER}/repos/labor-code-release-2020/4_post_projection/5_sensitivity_table/table_6_utils.R'))
 
 # Underlying SCC values (rows 4-5) are in 2019 USD; convert to 2025 USD for reporting.
-# Matches CPI factor used in 4_post_projection/2_damage_function/damage_function.R.
+# Matches CPI factor used in 4_post_projection/2_damage_function/figH1_damage_function.R.
 CPI_2019_TO_2025 <- 321.943 / 255.657  # BLS CPI-U annual average, 2019 -> 2025
 
 DIR_IMPACT_INTERACTED <- paste0(
