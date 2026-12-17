@@ -179,10 +179,10 @@ plot_df <- pred_df %>%
 #-------------------------------------------------------------------------------
 
 make_panel <- function(data, col_num, show_x = FALSE, annotate = FALSE) {
-
+  
   df_panel <- data %>%
     filter(column == col_num)
-
+  
   p <- ggplot(df_panel, aes(x = pred_1, y = pred)) +
     geom_point(
       color = "#4C9ED9",
@@ -195,11 +195,13 @@ make_panel <- function(data, col_num, show_x = FALSE, annotate = FALSE) {
       color = "red",
       linewidth = 0.6
     ) +
-    # Keep every panel on the same 0-1 scale
+    # Keep every panel on the same 0-1 scale. expand = TRUE leaves a small
+    # margin inside the panel so the x and y "0.00" tick labels don't collide
+    # in the bottom-left corner.
     coord_equal(
       xlim = c(0, 1),
       ylim = c(0, 1),
-      expand = FALSE
+      expand = TRUE
     ) +
     scale_x_continuous(
       breaks = seq(0, 1, 0.25),
@@ -212,10 +214,13 @@ make_panel <- function(data, col_num, show_x = FALSE, annotate = FALSE) {
       labels = scales::label_number(accuracy = 0.01)
     ) +
     labs(
+      # Panels without a visible x title still reserve the same two lines of
+      # space, so every panel's plotting area comes out the same size in the
+      # equal-height arrangeGrob cells below.
       x = if (show_x) {
         "Predicted share of high-risk workers\n(Table E.1, Column 1)"
       } else {
-        NULL
+        " \n "
       },
       y = paste0(
         "Predicted share of high-risk workers\n",
@@ -227,19 +232,19 @@ make_panel <- function(data, col_num, show_x = FALSE, annotate = FALSE) {
       panel.border = element_blank(),
       panel.background = element_rect(fill = "white", color = NA),
       plot.background = element_rect(fill = "white", color = NA),
-
+      
       panel.grid.major = element_line(color = "#E6E6E6", linewidth = 0.6),
       panel.grid.minor = element_line(color = "#F0F0F0", linewidth = 0.4),
-
+      
       axis.title = element_text(face = "bold", color = "black"),
       axis.title.x = element_text(margin = margin(t = 4)),
       axis.title.y = element_text(margin = margin(r = 8)),
       axis.text = element_text(color = "#3A3A3A"),
       axis.ticks = element_blank(),
-
+      
       plot.margin = margin(t = 8, r = 12, b = 8, l = 12)
     )
-
+  
   if (annotate) {
     p <- p +
       # Label the 45-degree line once, in the first panel
@@ -261,7 +266,7 @@ make_panel <- function(data, col_num, show_x = FALSE, annotate = FALSE) {
         linewidth = 0.4
       )
   }
-
+  
   return(p)
 }
 
@@ -286,7 +291,7 @@ ggsave(
   filename = fig_path,
   plot = fig_E1,
   width = 8.5,
-  height = 10.5
+  height = 11.5
 )
 
 cat("Saved Figure E.1 replication to:\n", fig_path, "\n")
