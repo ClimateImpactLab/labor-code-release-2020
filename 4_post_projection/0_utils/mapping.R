@@ -132,7 +132,8 @@ join.plot.map = function(
                                    "ATA", "PER.8.71.705", "PER.7.67.677",
                                    "ARM.7", "USA.23.1274", "TZA.8.37.779")))
 
-  df = df %>% mutate(mainvar = ifelse(!!sym(map.key) %in% no_pop_irs, NA, mainvar))
+  # df's region column is df.key; map.key only exists in map.df
+  df = df %>% mutate(mainvar = ifelse(!!sym(df.key) %in% no_pop_irs, NA, mainvar))
   
   message(glue("Joining data to world shapefile by: {map.key} and {df.key}."))
   shp_plot = left_join(map.df, df, by = setNames(nm = map.key, df.key))
