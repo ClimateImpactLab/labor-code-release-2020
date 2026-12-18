@@ -25,3 +25,6 @@ slurm-*.out
 # -----------------------
 temp/
 
+
+__pycache__/
+Rplots.pdf
