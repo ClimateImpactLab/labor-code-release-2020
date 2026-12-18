@@ -1,0 +1,7 @@
+results-root: /project/cil/gcp/outputs_newsocioeconomics/labor/montecarlo
+file-organize: [ssp, rcp]
+do-montecarlo: yes
+# population-weighted share of high-risk workers (-pop-aggregated files): MC mean only, every year (time series)
+evalqvals: ['mean']
+output-format: edfcsv
+ignore-missing: no

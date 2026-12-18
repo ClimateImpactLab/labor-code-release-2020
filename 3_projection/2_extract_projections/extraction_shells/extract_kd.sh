@@ -11,16 +11,16 @@ levels="TRUE"
 
 varlist=( rebased ) # rebased highriskimpacts lowriskimpacts clip 
 ssplist=( SSP3 ) # SSP2 SSP3 SSP4
-rcplist=( rcp85 ) # rcp45 rcp85
+rcplist=( rcp85 rcp45 ) # rcp45 rcp85
 iamlist=( high ) # low high
 scnlist=( fulladapt ) # noadapt incadapt fulladapt
 rgnlist=( "NGA.25.510" "IND.10.121.371" "CHN.2.18.78" "BRA.25.5212.R3fd4ed07b36dfd9c" "USA.14.608" "NOR.12.288" )
 processes=6
 
 # quantiles.py and extraction config locations 
-script=/project/cil/home_dirs/egrenier/repos/prospectus-tools/gcp/extract/quantiles.py
-config=/project/cil/home_dirs/egrenier/repos/labor-code-release-2020/3_projection/2_extract_projections/extraction_configs/extract_kd.yml
-output=/project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/extracted
+script=/project/cil/home_dirs/maiqi/repos/prospectus-tools/gcp/extract/quantiles.py
+config=/project/cil/home_dirs/maiqi/repos/labor-code-release-2020/3_projection/2_extract_projections/extraction_configs/extract_kd.yml
+output=/project/cil/gcp/outputs_newsocioeconomics/labor/extracted
 
 # define basename (no quotations)
 basename=uninteracted_main_model_agnonag_27_28_41

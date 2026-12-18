@@ -1,0 +1,7 @@
+results-root: /project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/uninteracted_main_model_agnonag_27_28_41
+file-organize: [ssp, rcp]
+do-montecarlo: yes
+# old (impacts-woodwork) run; population-weighted share of high-risk workers (-pop-aggregated files): MC mean only, every year
+evalqvals: ['mean']
+output-format: edfcsv
+ignore-missing: no

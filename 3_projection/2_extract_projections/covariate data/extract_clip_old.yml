@@ -1,0 +1,9 @@
+results-root: /project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/uninteracted_main_model_agnonag_27_28_41
+file-organize: [ssp, rcp]
+do-montecarlo: yes
+# old (impacts-woodwork) MC run, for new vs old comparisons; otherwise identical to extract_clip.yml
+evalqvals: ['mean']
+output-format: edfcsv
+# 2015 = decile baseline (Fig 7), 2020 / 2099 = Fig 5C / 5D maps
+years: [2015, 2020, 2099]
+ignore-missing: no

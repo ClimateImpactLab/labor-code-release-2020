@@ -1,0 +1,8 @@
+results-root: /project/cil/gcp/outputs_newsocioeconomics/labor/montecarlo
+file-organize: [ssp, rcp]
+do-montecarlo: yes
+# IR-level per-worker impacts (highriskimpacts / lowriskimpacts), MC mean only, nothing subtracted
+evalqvals: ['mean']
+output-format: edfcsv
+years: [2050, 2099]
+ignore-missing: no

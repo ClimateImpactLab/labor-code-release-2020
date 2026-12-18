@@ -1,4 +1,4 @@
-results-root: /project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/uninteracted_main_model_agnonag_27_28_41
+results-root: /project/cil/gcp/outputs_newsocioeconomics/labor/montecarlo
 file-organize: [ssp, rcp]
 do-montecarlo: yes
 output-format: valuescsv

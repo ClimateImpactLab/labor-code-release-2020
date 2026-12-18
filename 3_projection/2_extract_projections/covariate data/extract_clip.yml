@@ -1,0 +1,9 @@
+results-root: /project/cil/gcp/outputs_newsocioeconomics/labor/montecarlo
+file-organize: [ssp, rcp]
+do-montecarlo: yes
+# share of high-risk (ag) workers: MC mean only, same layout as the old extracted_clip files
+evalqvals: ['mean']
+output-format: edfcsv
+# 2015 = decile baseline (Fig 7), 2020 / 2099 = Fig 5C / 5D maps
+years: [2015, 2020, 2099]
+ignore-missing: no

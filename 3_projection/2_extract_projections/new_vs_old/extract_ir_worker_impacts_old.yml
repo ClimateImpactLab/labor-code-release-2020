@@ -1,0 +1,8 @@
+results-root: /project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/uninteracted_main_model_agnonag_27_28_41
+file-organize: [ssp, rcp]
+do-montecarlo: yes
+# old (impacts-woodwork) run; IR-level per-worker impacts (highriskimpacts / lowriskimpacts), MC mean only, nothing subtracted
+evalqvals: ['mean']
+output-format: edfcsv
+years: [2050, 2099]
+ignore-missing: no
