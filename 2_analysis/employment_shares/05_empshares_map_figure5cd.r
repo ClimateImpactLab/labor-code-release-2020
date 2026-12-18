@@ -55,16 +55,27 @@ source(paste0(DIR_REPO_LABOR, "/4_post_projection/0_utils/mapping.R"))
 # 1) CONFIG
 #===============================================================================
 
-# Extracted projection file used for the Figure 5 employment-share maps
-in_csv <- paste0(
+# defaults are the old impacts-woodwork extraction; run_fig5cd.sbatch new switches to the new-socioeconomics one
+rcp_in    <- Sys.getenv("LABOR_RCP", "rcp85")
+clip_root <- Sys.getenv("LABOR_CLIP_INPUT", paste0(
   "/project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/extracted/",
-  "uninteracted_main_model_agnonag_27_28_41/extracted_clip/rcp85/high/",
-  "SSP3/SSP3-rcp85_high_clip_fulladapt.csv"
-)
+  "uninteracted_main_model_agnonag_27_28_41/extracted_clip"
+))
+
+# Extracted projection file used for the Figure 5 employment-share maps
+in_csv <- glue("{clip_root}/{rcp_in}/high/SSP3/SSP3-{rcp_in}_high_clip_fulladapt.csv")
 
 # Output directory inside the labor repo
-out_dir <- file.path(DIR_REPO_LABOR, "output", "employment_shares", "figures")
+out_dir <- Sys.getenv("LABOR_EMP_FIG_DIR",
+                      file.path(DIR_REPO_LABOR, "output", "employment_shares", "figures"))
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+
+# prefix keeps new-data figures from being mixed up with the old ones
+file_prefix <- Sys.getenv("LABOR_FIG_PREFIX", "")
+# rcp85 keeps the original file names; other RCPs get a suffix (matches the existing _rcp45 files)
+rcp_suffix  <- ifelse(rcp_in == "rcp85", "", glue("_{rcp_in}"))
+message(glue("input: {in_csv}"))
+message(glue("output: {out_dir}"))
 
 # Figure years corresponding to panels C and D
 years_to_plot <- c(2020, 2099)
@@ -196,9 +207,13 @@ make_map <- function(year0, panel_letter) {
     )
   
   # Export both pdf and png versions: 
-  out_pdf <- file.path(out_dir, glue("figure5{panel_letter}_map_ir_{year0}.pdf"))
-  out_png <- file.path(out_dir, glue("figure5{panel_letter}_map_ir_{year0}.png"))
-  
+  out_pdf <- file.path(out_dir, glue("{file_prefix}figure5{panel_letter}_map_ir_{year0}{rcp_suffix}.pdf"))
+  out_png <- file.path(out_dir, glue("{file_prefix}figure5{panel_letter}_map_ir_{year0}{rcp_suffix}.png"))
+  # never overwrite an existing figure
+  for (f in c(out_pdf, out_png)) {
+    if (file.exists(f)) stop(glue("{f} already exists; not overwriting"))
+  }
+
   ggsave(out_pdf, p, width = width, height = height, units = "in")
   ggsave(out_png, p, width = width, height = height, units = "in", dpi = 300)
   
