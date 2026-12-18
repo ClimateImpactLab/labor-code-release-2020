@@ -32,9 +32,10 @@ deciles.plot = function(model.name, ssp, iam, rcp, adapt, aggregation, covar,
   impacts_fin = read_csv(glue('{input_path}/{model.name}/{rcp}/{iam}/{ssp}/{ssp}-{rcp}_{iam}_rebased_{adapt}{aggregation}.csv')) %>%
     dplyr::filter(year == !!year_fin)
   
-  # loggdppc, climtas and population 
-  cov_data = read_csv(glue('{ROOT_INT_DATA}/projection_outputs/covariates',
-                           '/{ssp}-{rcp}-{iam}_covariates_decile_plots.csv'))
+  # loggdppc, climtas and population
+  # LABOR_COV_DIR switches to the new-socioeconomics covariates (covariates_new); default keeps the old ones
+  cov_dir = Sys.getenv("LABOR_COV_DIR", glue('{ROOT_INT_DATA}/projection_outputs/covariates'))
+  cov_data = read_csv(glue('{cov_dir}/{ssp}-{rcp}-{iam}_covariates_decile_plots.csv'))
   
   # read population data in baseline year
   pop.baseline = cov_data %>% 
@@ -80,25 +81,40 @@ deciles.plot = function(model.name, ssp, iam, rcp, adapt, aggregation, covar,
   }
   
   # assign x label based on decile covariate
+  # example places marked under the x axis; ir = one impact region, or a prefix ending in "." for all IRs under it
   if (covar == 'loggdppc'){
     x_title = "2015 Income Decile"
     cities = data.frame(
-      decile = factor(c(1, 4, 7, 10)),
-      label = c("Mogadishu,\nSomalia", "Kolkata,\nIndia", "Chongqing,\nChina", "Chicago,\nUSA")
+      label = c("Mogadishu,\nSomalia", "Kolkata,\nIndia", "Chongqing,\nChina", "Chicago,\nUSA"),
+      ir    = c("SOM.3.10", "IND.35.586.", "CHN.3.19.93", "USA.14.608")
     )
   } else if (covar == 'climtas') {
     x_title = "2015 Annual Average Temperature Decile"
     cities = data.frame(
-      decile = factor(c(1, 4, 7, 10)),
-      label = c("Oslo,\nNorway", "Buenos Aires,\nArgentina", "Orlando,\nUSA", "Khartoum,\nSudan")
+      label = c("Oslo,\nNorway", "Buenos Aires,\nArgentina", "Orlando,\nUSA", "Khartoum,\nSudan"),
+      ir    = c("NOR.12.288", "ARG.5.184", "USA.10.365", "SDN.4.11.")
     )
-  } else { 
+  } else {
     x_title = "2015 Share of Agriculture Workers Decile"
     cities = data.frame(
-      decile = factor(c(1, 4, 7, 10)),
-      label = c("Illinois,\nUSA", "Sichuan,\nChina", "Haryana,\nIndia", "Zambezia,\nMozambique")
+      label = c("Illinois,\nUSA", "Sichuan,\nChina", "Haryana,\nIndia", "Zambezia,\nMozambique"),
+      ir    = c("USA.14.", "CHN.27.", "IND.13.", "MOZ.10.")
     )
   }
+
+  # place each label at the decile its region actually falls in with the covariates in use
+  # (for a multi-IR region: the decile holding most of its 2015 population), so labels follow the data
+  cities$decile = sapply(cities$ir, function(code) {
+    in_place = if (endsWith(code, ".")) startsWith(covariates$region, code) else covariates$region == code
+    by_decile = tapply(covariates$population[in_place], covariates$quantile[in_place], sum)
+    names(which.max(by_decile))
+  })
+  # two places in one decile share a single stacked label
+  cities = cities %>%
+    group_by(decile) %>%
+    summarise(label = paste(label, collapse = "\n"), .groups = "drop") %>%
+    mutate(decile = factor(decile, levels = as.character(1:10)))
+  print(cities)
   
   # assign y label based on adaptation scenario
   if (aggregation == "-pop-levels") {
@@ -214,4 +230,7 @@ deciles.plot = function(model.name, ssp, iam, rcp, adapt, aggregation, covar,
   
   # save the plot
   ggsave(p, file = glue("{output.dir}/deciles_{adapt}_{ssp}_{rcp}_{iam}_{covar}.png"), width = 9, height = 7)
+
+  # returned so the three panels can be combined into one Figure 7
+  invisible(p)
 }
