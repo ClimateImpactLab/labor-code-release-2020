@@ -1,7 +1,7 @@
-outputdir: /project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/uninteracted_main_model
+outputdir: /project/cil/gcp/outputs_newsocioeconomics/labor/montecarlo
+socioeconomic_data_dir: /project/cil/gcp/outputs_newsocioeconomics/socioeconomics/1.0.0/
 weighting: population 
 aggregated-unit: "mins/worker/day"
 levels-unit: "mins/day"
 infix: pop
-ssp: SSP3
 batch: batch1

@@ -18,7 +18,7 @@ from itertools import product
 # ==== Set parameters here ==== #
 
 # file name + path
-dir_labor = '/project/cil/gcp/outputs/labor/impacts-woodwork/montecarlo/uninteracted_main_model_agnonag_27_28_41'
+dir_labor = '/project/cil/gcp/outputs_newsocioeconomics/labor/montecarlo'
 basename = 'uninteracted_main_model_agnonag_27_28_41'
 
 # specs
